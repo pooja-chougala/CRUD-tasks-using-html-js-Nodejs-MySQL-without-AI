@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>JavaScript Display Functions Practice</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      max-width: 700px;
+      margin: 40px auto;
+      padding: 20px;
+      line-height: 1.6;
+    }
+    .btn-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+    button {
+      padding: 10px 15px;
+      font-size: 14px;
+      cursor: pointer;
+      border: 1px solid #333;
+      background-color: #f0f0f0;
+      border-radius: 4px;
+    }
+    button:hover {
+      background-color: #e0e0e0;
+    }
+    #display-area {
+      padding: 20px;
+      border: 2px solid #007bff;
+      border-radius: 6px;
+      background-color: #f8f9fa;
+      min-height: 50px;
+    }
+  </style>
+</head>
+<body>
+
+  <h2>JavaScript Display & Dialog Functions</h2>
+  <p>Click each button below to test how JavaScript displays data:</p>
+
+  <div class="btn-group">
+    <button onclick="showConsole()">1. console.log()</button>
+    <button onclick="showInnerHTML()">2. innerHTML</button>
+    <button onclick="showInnerText()">3. innerText</button>
+    <button onclick="showAlert()">4. window.alert()</button>
+    <button onclick="showPrompt()">5. window.prompt()</button>
+    <button onclick="showConfirm()">6. window.confirm()</button>
+    <button onclick="showPrint()">7. window.print()</button>
+    <button onclick="showDocWrite()">8. document.write()</button>
+  </div>
+
+  <!-- Output container -->
+  <div id="display-area">Output will appear here...</div>
+
+  <script>
+    const displayArea = document.getElementById("display-area");
+
+    // 1. console.log()
+    function showConsole() {
+      console.log("Hello! This message is printed in the Browser Console.");
+      displayArea.innerText = "Message sent to Console! Press F12 -> Console tab to view it.";
+    }
+
+    // 2. element.innerHTML
+    function showInnerHTML() {
+      displayArea.innerHTML = "hello eveyone <b>innerHTML</b> allows HTML tags to be rendered.";
+    }
+
+    // 3. element.innerText
+    function showInnerText() {
+      displayArea.innerText = " HTML tags like <b>bold</b> are treated as plain text.";
+    }
+
+    // 4. window.alert()
+    function showAlert() {
+      window.alert("This is a window.alert() pop-up box!");
+    }
+
+    // 5. window.prompt()
+    function showPrompt() {
+      const userName = window.prompt("Enter your name:", "Student");
+      if (userName !== null && userName.trim() !== "") {
+        displayArea.innerText = "Hello, " + userName + "! (Received from prompt)";
+      } else {
+        displayArea.innerText = "Prompt canceled or empty.";
+      }
+    }
+
+    // 6. window.confirm()
+    function showConfirm() {
+      const isConfirmed = window.confirm("Do you want to reset the output box?");
+      if (isConfirmed) {
+        displayArea.innerText = "Output will appear here...";
+      } else {
+        displayArea.innerText = "Reset canceled! (You clicked Cancel)";
+      }
+    }
+
+    // 7. window.print()
+    function showPrint() {
+      window.print();
+    }
+
+    // 8. document.write()
+    function showDocWrite() {
+      document.write("<h2>document.write() replaced the whole page!</h2>");
+      document.write("<p>Press <b>F5</b> or click Refresh to bring the buttons back.</p>");
+    }
+  </script>
+
+</body>
+</html>
