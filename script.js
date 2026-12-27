@@ -1,4 +1,5 @@
-function validateForm() {
+async function validateForm(event) {
+event.preventDefault();
 //     console.log(document.getElementById("firstName").value); 
 //     console.log(document.getElementById("lastName").value);
 //     console.log(document.getElementById("emailId").value);
@@ -14,9 +15,10 @@ const userdata={
    
 } 
 console.log(userdata);
-const response=fetch("http://localhost:3000/register",{method: "post",headers:{"Content-Type":"application/json"},body:JSON.stringify(userdata)});
+const response=await fetch("http://localhost:3000/register",{method:"post",headers:{"Content-Type":"application/json"},body:JSON.stringify(userdata)});
 
-const result=response.json();
+const result=await response.json();
 console.log(result);
+document.getElementById("response").textContent=result.message;
 return false; 
 }

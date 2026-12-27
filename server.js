@@ -1,6 +1,6 @@
 const express=require("express");
 const mysql=require("mysql2");
-const cors=require("cors")
+const cors=require("cors");
 
 const app=express();
 app.use(cors());
@@ -20,17 +20,16 @@ db.connect((error)=>{
     console.log("connected to MYSQL");
 });
 
-
-
 app.post("/register",(request,response)=>{
-    const {FirstName,LastName,emailId,password}=request.body;
-   const insSql="INSERT INTO users (FirstName,LastName,emailId,password) VALUES(?,?,?,?)";
-   db.query(insSql,[FirstName,LastName,emailId,password],(error,result)=>{
+    const{firstName,lastName,emailId,password}=request.body;
+   if(!firstName || !lastName || !emailId || !password){
+    return response.status(400).json({message:"all fields are required"});
+   }
+   const insSql="INSERT INTO users (firstName,lastName,emailId,password) VALUES(?,?,?,?)";
+   db.query(insSql,[firstName,lastName,emailId,password],(error,result)=>{
     if(error){
         console.error(error);
-        return response.status(500).json({
-            message:"database error"
-        })
+       return response.json({message:"database error"})
     }
     response.json({
         message:"user registered successfully"
@@ -38,6 +37,6 @@ app.post("/register",(request,response)=>{
    });
 })
 
-app.listen(3000, () => {
+app.listen(3000,()=>{
     console.log("Server running on http://localhost:3000");
 });
