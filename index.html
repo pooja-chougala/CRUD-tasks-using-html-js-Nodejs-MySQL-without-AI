@@ -1,19 +1,23 @@
+<!DOCTYPE html>
 <html>
 <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>CRUD-tasks-using-html-js-Nodejs-MySQL</title>
    <script src="script.js"></script>
 </head>
 <body>
-    <form  method ="post" id="regId" onsubmit=" return validateForm()">
-    <input type="text" name="firstname" id ="firstName" placeholder="firstname "><br>
+   <form method="post" id="regId" onsubmit="return validateForm(event)">
+    <input type="text" name="firstName" id ="firstName" placeholder="firstname"><br>
     <br>
-    <input type="text" name="lastname" id="lastName" placeholder="lastname"><br>
+    <input type="text" name="lastName" id="lastName" placeholder="lastname"><br>
     <br>
-    <input type="email" name="emailid" id="emailId" placeholder="emailid"><br>
+    <input type="email" name="emailId" id="emailId" placeholder="emailid"><br>
      <br>
      <input type="password" name="password" id="password" placeholder="password"><br>
      <br>
     <input type="submit" name="Submit" value="Submit"><br>
     </form>
+    <p id="response"></p>
 </body>
 </html>
