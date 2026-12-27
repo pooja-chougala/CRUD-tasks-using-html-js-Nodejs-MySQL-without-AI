@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Users</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 700px;
+            margin: 40px auto;
+        }
+
+        table {
+            border-collapse: collapse;
+            width: 100%;
+            margin-top: 20px;
+        }
+
+        th, td {
+            border: 1px solid #ccc;
+            padding: 8px;
+            text-align: left;
+        }
+    </style>
+</head>
+<body>
+    <h1>Users</h1>
+    <button id="loadUsers" type="button">Load users</button>
+    <p id="status">Click the button to load users.</p>
+
+    <table id="usersTable" hidden>
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>First name</th>
+                <th>Last name</th>
+                <th>Email</th>
+            </tr>
+        </thead>
+        <tbody id="usersBody"></tbody>
+    </table>
+
+    <script>
+        const loadUsersButton = document.getElementById("loadUsers");
+        const status = document.getElementById("status");
+        const usersTable = document.getElementById("usersTable");
+        const usersBody = document.getElementById("usersBody");
+
+        async function loadUsers() {
+            status.textContent = "Loading users...";
+            usersTable.hidden = true;
+            usersBody.replaceChildren();
+
+            try {
+                const response = await fetch("http://localhost:3000/users", {
+                    method: "GET"
+                });
+
+                if (!response.ok) {
+                    throw new Error("Unable to retrieve users");
+                }
+
+                const users = await response.json();
+
+                if (users.length === 0) {
+                    status.textContent = "No users found.";
+                    return;
+                }
+
+                users.forEach((user) => {
+                    const row = document.createElement("tr");
+
+                    [user.id, user.firstName, user.lastName, user.emailId].forEach((value) => {
+                        const cell = document.createElement("td");
+                        cell.textContent = value ?? "";
+                        row.appendChild(cell);
+                    });
+
+                    usersBody.appendChild(row);
+                });
+
+                usersTable.hidden = false;
+                status.textContent = `${users.length} user(s) loaded.`;
+            } catch (error) {
+                console.error(error);
+                status.textContent = error.message;
+            }
+        }
+
+        loadUsersButton.addEventListener("click", loadUsers);
+    </script>
+</body>
+</html>
