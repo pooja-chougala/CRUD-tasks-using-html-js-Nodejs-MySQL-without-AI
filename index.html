@@ -3,83 +3,187 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>User CRUD</title>
+  <title>User Management System</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@0.468.0/dist/umd/lucide.min.js" defer></script>
+  <script src="/script.js" defer></script>
   <style>
-    * { box-sizing: border-box; }
-    body { margin: 0; background: #eef2ff; color: #172033; font-family: Arial, sans-serif; }
-    .container { max-width: 1000px; margin: 30px auto; padding: 0 16px; }
-    h1 { margin-top: 0; }
-    nav { display: flex; gap: 8px; margin-bottom: 16px; flex-wrap: wrap; }
-    button { border: 0; border-radius: 8px; padding: 10px 14px; background: #e2e8f0; cursor: pointer; }
-    button:hover { filter: brightness(.96); }
-    nav button.active { background: #4f46e5; color: white; }
-    .card { background: white; border-radius: 14px; padding: 22px; box-shadow: 0 8px 28px #1e293b18; }
-    .page { display: none; }
-    .page.active { display: block; }
-    form { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; }
-    label { display: grid; gap: 6px; font-weight: bold; }
-    input, select { width: 100%; border: 1px solid #cbd5e1; border-radius: 8px; padding: 11px; font: inherit; }
-    .full { grid-column: 1 / -1; }
-    .primary { background: #4f46e5; color: white; }
-    .danger { background: #dc2626; color: white; }
-    .message { min-height: 22px; font-weight: bold; }
-    .success { color: #15803d; }
-    .error { color: #dc2626; }
-    .tableWrap { overflow-x: auto; }
-    table { width: 100%; border-collapse: collapse; }
-    th, td { text-align: left; border-bottom: 1px solid #e2e8f0; padding: 10px; }
-    td button { margin-right: 5px; }
-    @media (max-width: 650px) { form { grid-template-columns: 1fr; } .full { grid-column: auto; } }
+    :root {
+      --navy:#172554; --indigo:#4f46e5; --indigo-dark:#4338ca; --blue:#3b82f6;
+      --text:#172033; --muted:#64748b; --border:#e2e8f0; --danger:#dc2626;
+      --success:#15803d; --surface:#fff;
+    }
+    *{box-sizing:border-box}
+    body{margin:0;min-height:100vh;font-family:Inter,Arial,sans-serif;color:var(--text);background:linear-gradient(145deg,#f8fbff 0%,#eef5ff 55%,#f5f7ff 100%)}
+    button,input,select{font:inherit}
+    button{cursor:pointer}
+    .app{max-width:1180px;margin:auto;padding:34px 24px 56px}
+    .hero{display:flex;justify-content:space-between;align-items:center;gap:24px;margin-bottom:24px}
+    .brand{display:flex;align-items:center;gap:16px}
+    .brand-icon,.count-icon{width:48px;height:48px;border-radius:14px;background:linear-gradient(135deg,var(--indigo),var(--blue));color:white;display:grid;place-items:center;box-shadow:0 10px 24px #4f46e52b}
+    .hero h1{font-size:27px;line-height:1.2;margin:0 0 5px;color:var(--navy)}
+    .hero p{margin:0;color:var(--muted)}
+    .user-count{display:flex;align-items:center;gap:12px;background:white;border:1px solid #edf2f7;border-radius:16px;padding:10px 16px 10px 10px;box-shadow:0 8px 24px #1e293b0d}
+    .count-icon{width:42px;height:42px;border-radius:12px}
+    .count-icon svg{width:21px}
+    .user-count strong{display:block;font-size:20px;color:var(--navy)}
+    .user-count span{display:block;font-size:12px;color:var(--muted)}
+    .tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;background:#eaf0f8;padding:6px;border-radius:14px;margin-bottom:18px}
+    .tab{height:48px;border:0;border-radius:10px;background:transparent;color:#526175;font-weight:700;display:flex;align-items:center;justify-content:center;gap:8px;transition:.22s ease}
+    .tab svg{width:18px;height:18px}
+    .tab.active{background:white;color:var(--indigo);box-shadow:0 4px 14px #3341551f}
+    .tab:hover:not(.active){color:var(--navy);background:#ffffff80}
+    .panel{display:none;animation:panelIn .25s ease}
+    .panel.active{display:block}
+    @keyframes panelIn{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
+    .card{background:var(--surface);border:1px solid #edf2f7;border-radius:18px;padding:24px;box-shadow:0 14px 40px #1e293b12}
+    .card-head{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;margin-bottom:20px}
+    .card-head h2{margin:0 0 4px;font-size:19px;color:var(--navy)}
+    .card-head p{margin:0;color:var(--muted);font-size:13px}
+    .form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+    .field{display:grid;gap:7px}
+    .field.full{grid-column:1/-1}
+    .field label{font-size:13px;font-weight:700;color:#334155}
+    .field label span{color:var(--muted);font-weight:400}
+    input,select{width:100%;height:46px;border:1px solid #d9e2ef;border-radius:10px;background:white;padding:0 13px;color:var(--text);outline:none;transition:.18s}
+    input:focus,select:focus{border-color:#818cf8;box-shadow:0 0 0 3px #6366f11c}
+    input::placeholder{color:#94a3b8}
+    .password-wrap{position:relative}
+    .password-wrap input{padding-right:46px}
+    .password-toggle{position:absolute;right:8px;top:50%;transform:translateY(-50%);width:34px;height:34px;border:0;border-radius:8px;background:transparent;color:#64748b;display:grid;place-items:center}
+    .password-toggle svg{width:18px}
+    .actions{display:flex;justify-content:flex-end;gap:10px;margin-top:20px}
+    .actions.left{justify-content:flex-start}
+    .btn{min-height:44px;border:0;border-radius:10px;padding:0 16px;font-weight:700;display:inline-flex;align-items:center;justify-content:center;gap:8px;transition:.18s}
+    .btn svg{width:18px;height:18px}
+    .btn.primary{background:var(--indigo);color:white;box-shadow:0 8px 18px #4f46e527}
+    .btn.primary:hover{background:var(--indigo-dark);transform:translateY(-1px)}
+    .btn.danger{background:var(--danger);color:white}
+    .btn.secondary{background:#eef2f7;color:#334155}
+    .btn:disabled{opacity:.65;cursor:wait}
+    .spinner{width:16px;height:16px;border:2px solid #ffffff80;border-top-color:white;border-radius:50%;animation:spin .7s linear infinite}
+    @keyframes spin{to{transform:rotate(360deg)}}
+    .message{min-height:20px;margin:14px 0 0;font-size:13px;font-weight:700}
+    .message.success{color:var(--success)}.message.error{color:var(--danger)}
+    .delete-layout{display:grid;grid-template-columns:minmax(220px,.72fr) 1.28fr;gap:18px}
+    .delete-preview{border:1px solid var(--border);border-radius:14px;padding:18px;background:#f8fafc}
+    .avatar{width:52px;height:52px;border-radius:50%;background:#e0e7ff;color:var(--indigo);display:grid;place-items:center;font-size:18px;font-weight:800;margin-bottom:12px}
+    .delete-preview h3{margin:0 0 4px}.delete-preview p{margin:3px 0;color:var(--muted);font-size:13px}
+    .users-card{margin-top:18px}
+    .users-toolbar{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:16px}
+    .search{position:relative;max-width:330px;width:100%}
+    .search svg{position:absolute;left:12px;top:50%;transform:translateY(-50%);width:18px;color:#94a3b8}
+    .search input{padding-left:40px}
+    .refresh-btn{width:44px;height:44px;padding:0}
+    .table-wrap{overflow-x:auto}
+    table{width:100%;border-collapse:collapse}
+    th,td{padding:13px 12px;text-align:left;border-bottom:1px solid #edf2f7}
+    th{font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:#64748b;background:#f8fafc}
+    td{font-size:13px}
+    tbody tr{transition:.15s}tbody tr:hover{background:#f8fafc}
+    .table-actions{display:flex;gap:7px}
+    .icon-btn{width:34px;height:34px;padding:0;border:1px solid var(--border);border-radius:8px;background:white;color:#475569;display:inline-grid;place-items:center}
+    .icon-btn svg{width:16px}.icon-btn.edit:hover{color:var(--indigo);border-color:#a5b4fc}.icon-btn.remove:hover{color:var(--danger);border-color:#fecaca}
+    .empty-state{text-align:center;color:var(--muted);padding:28px!important}
+    .toast-region{position:fixed;right:20px;bottom:20px;z-index:20;display:grid;gap:8px}
+    .toast{min-width:280px;max-width:380px;background:white;border-left:4px solid var(--success);border-radius:10px;padding:14px 16px;box-shadow:0 12px 36px #0f172a26;font-size:13px;font-weight:600;animation:toastIn .25s ease}
+    .toast.error{border-left-color:var(--danger)}
+    @keyframes toastIn{from{opacity:0;transform:translateX(16px)}to{opacity:1;transform:none}}
+    @media(max-width:760px){
+      .app{padding:22px 14px 40px}.hero{align-items:flex-start}.hero h1{font-size:22px}.brand-icon{display:none}.user-count{padding-right:12px}
+      .tabs{grid-template-columns:1fr}.tab{height:44px}.form-grid{grid-template-columns:1fr}.field.full{grid-column:auto}
+      .delete-layout{grid-template-columns:1fr}.users-toolbar{align-items:stretch;flex-direction:column}.search{max-width:none}.refresh-btn{align-self:flex-end}
+      .toast-region{left:14px;right:14px}.toast{max-width:none;min-width:0}
+    }
   </style>
 </head>
 <body>
-  <main class="container">
-    <h1>User Registration CRUD</h1>
-    <nav>
-      <button class="active" data-page="createPage">Create</button>
-      <button data-page="viewPage">Retrieve</button>
-      <button data-page="updatePage">Update/Delete</button>
+  <main class="app">
+    <header class="hero">
+      <div class="brand">
+        <div class="brand-icon"><i data-lucide="users"></i></div>
+        <div><h1>User Management System</h1><p>Manage registered users efficiently.</p></div>
+      </div>
+      <div class="user-count">
+        <div class="count-icon"><i data-lucide="users"></i></div>
+        <div><strong id="userCount">0</strong><span>Total users</span></div>
+      </div>
+    </header>
+
+    <nav class="tabs" aria-label="User management sections">
+      <button class="tab active" type="button" data-page="registerPage"><i data-lucide="user-plus"></i>Register User</button>
+      <button class="tab" type="button" data-page="deletePage"><i data-lucide="user-minus"></i>Delete User</button>
+      <button class="tab" type="button" data-page="updatePage"><i data-lucide="user-cog"></i>Update User</button>
     </nav>
 
-    <section id="createPage" class="page active card">
-      <h2>Register User</h2>
-      <form id="createForm">
-        <label>First name<input name="firstName" maxlength="50" required></label>
-        <label>Last name<input name="lastName" maxlength="50" required></label>
-        <label>Email ID<input name="emailId" type="email" maxlength="254" required></label>
-        <label>Password<input name="password" type="password" minlength="8" maxlength="72" required></label>
-        <div class="full"><button class="primary" type="submit">Register</button></div>
-      </form>
-      <p id="createMessage" class="message" role="status"></p>
-    </section>
-
-    <section id="viewPage" class="page card">
-      <h2>Users</h2>
-      <button id="refreshButton" type="button">Refresh</button>
-      <p id="viewMessage" class="message" role="status"></p>
-      <div class="tableWrap">
-        <table id="usersTable">
-          <thead><tr><th>ID</th><th>First name</th><th>Last name</th><th>Email ID</th><th>Actions</th></tr></thead>
-          <tbody></tbody>
-        </table>
+    <section id="registerPage" class="panel active">
+      <div class="card">
+        <div class="card-head"><div><h2>Register a new user</h2><p>Create a secure user account.</p></div></div>
+        <form id="createForm">
+          <div class="form-grid">
+            <div class="field"><label for="firstName">First Name</label><input id="firstName" name="firstName" placeholder="Enter first name" maxlength="50" required></div>
+            <div class="field"><label for="lastName">Last Name</label><input id="lastName" name="lastName" placeholder="Enter last name" maxlength="50" required></div>
+            <div class="field full"><label for="emailId">Email Address</label><input id="emailId" name="emailId" type="email" placeholder="name@example.com" maxlength="254" required></div>
+            <div class="field">
+              <label for="password">Password</label><div class="password-wrap"><input id="password" name="password" type="password" placeholder="Minimum 8 characters" minlength="8" maxlength="72" required><button class="password-toggle" type="button" aria-label="Show password" data-target="password"><i data-lucide="eye"></i></button></div>
+            </div>
+            <div class="field">
+              <label for="confirmPassword">Confirm Password</label><div class="password-wrap"><input id="confirmPassword" name="confirmPassword" type="password" placeholder="Re-enter password" minlength="8" maxlength="72" required><button class="password-toggle" type="button" aria-label="Show password" data-target="confirmPassword"><i data-lucide="eye"></i></button></div>
+            </div>
+          </div>
+          <div class="actions"><button id="registerButton" class="btn primary" type="submit"><i data-lucide="user-plus"></i><span>Register User</span></button></div>
+        </form>
+        <p id="createMessage" class="message" role="status"></p>
       </div>
     </section>
 
-    <section id="updatePage" class="page card">
-      <h2>Update or Delete User</h2>
-      <label>Select user
-        <select id="userSelect"><option value="">Choose a user</option></select>
-      </label>
-      <form id="updateForm" style="margin-top:16px">
-        <label>First name<input name="firstName" maxlength="50" required></label>
-        <label>Last name<input name="lastName" maxlength="50" required></label>
-        <label>Email ID<input name="emailId" type="email" maxlength="254" required></label>
-        <label>New password (optional)<input name="password" type="password" minlength="8" maxlength="72"></label>
-        <div class="full"><button class="primary" type="submit">Update</button> <button id="deleteButton" class="danger" type="button">Delete</button></div>
-      </form>
-      <p id="updateMessage" class="message" role="status"></p>
+    <section id="deletePage" class="panel">
+      <div class="card">
+        <div class="card-head"><div><h2>Delete a user</h2><p>Select a user and review details before deletion.</p></div></div>
+        <div class="delete-layout">
+          <div class="field"><label for="deleteUserSelect">Select User</label><select id="deleteUserSelect"><option value="">Choose a user</option></select></div>
+          <div id="deletePreview" class="delete-preview">
+            <div class="avatar"><i data-lucide="user"></i></div><h3>No user selected</h3><p>Select a user to see their details.</p>
+          </div>
+        </div>
+        <div class="actions left"><button id="deleteButton" class="btn danger" type="button" disabled><i data-lucide="trash-2"></i>Delete User</button></div>
+        <p id="deleteMessage" class="message" role="status"></p>
+      </div>
+    </section>
+
+    <section id="updatePage" class="panel">
+      <div class="card">
+        <div class="card-head"><div><h2>Update user details</h2><p>Choose a user and edit their account information.</p></div></div>
+        <div class="field" style="max-width:420px;margin-bottom:18px"><label for="updateUserSelect">Select User</label><select id="updateUserSelect"><option value="">Choose a user</option></select></div>
+        <form id="updateForm">
+          <div class="form-grid">
+            <div class="field"><label for="updateFirstName">First Name</label><input id="updateFirstName" name="firstName" maxlength="50" required></div>
+            <div class="field"><label for="updateLastName">Last Name</label><input id="updateLastName" name="lastName" maxlength="50" required></div>
+            <div class="field full"><label for="updateEmailId">Email Address</label><input id="updateEmailId" name="emailId" type="email" maxlength="254" required></div>
+            <div class="field full"><label for="updatePassword">New Password <span>(optional)</span></label><div class="password-wrap"><input id="updatePassword" name="password" type="password" placeholder="Leave blank to keep current password" minlength="8" maxlength="72"><button class="password-toggle" type="button" aria-label="Show password" data-target="updatePassword"><i data-lucide="eye"></i></button></div></div>
+          </div>
+          <div class="actions"><button id="updateButton" class="btn primary" type="submit"><i data-lucide="pencil"></i><span>Update User</span></button></div>
+        </form>
+        <p id="updateMessage" class="message" role="status"></p>
+      </div>
+    </section>
+
+    <section class="card users-card" aria-labelledby="usersTitle">
+      <div class="users-toolbar">
+        <div><h2 id="usersTitle" style="margin:0 0 4px;color:var(--navy)">Registered Users</h2><p style="margin:0;color:var(--muted);font-size:13px">Search and manage all accounts.</p></div>
+        <div style="display:flex;gap:8px;align-items:center"><div class="search"><i data-lucide="search"></i><input id="userSearch" type="search" placeholder="Search name or email"></div><button id="refreshButton" class="btn secondary refresh-btn" type="button" aria-label="Refresh users"><i data-lucide="refresh-cw"></i></button></div>
+      </div>
+      <p id="viewMessage" class="message" role="status"></p>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>User ID</th><th>Full Name</th><th>Email Address</th><th>Actions</th></tr></thead>
+          <tbody id="usersBody"></tbody>
+        </table>
+      </div>
     </section>
   </main>
-  <script src="/script.js"></script>
+  <div id="toastRegion" class="toast-region" aria-live="polite"></div>
 </body>
 </html>
